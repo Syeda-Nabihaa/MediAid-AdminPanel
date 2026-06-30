@@ -5,6 +5,7 @@ import { Sidebar, SidebarBody, SidebarLink } from "./ui/SidebarUi";
 import {
   IconArrowLeft,
   IconBox,
+  IconPackages,
   IconSettings,
   IconUserBolt,
 } from "@tabler/icons-react";
@@ -17,14 +18,14 @@ export function AdminSidebar() {
 
   const links = [
     {
-      label: "Products",
-      to: "/",
+      label: "DashBoard",
+      to: "/dashboard",
       icon: <IconBox className="h-5 w-5 shrink-0" />,
     },
     {
-      label: "Profile",
-      to: "/profile",
-      icon: <IconUserBolt className="h-5 w-5 shrink-0" />,
+      label: "Products",
+      to: "/products",
+      icon: <IconPackages className="h-5 w-5 shrink-0" />,
     },
     {
       label: "Settings",
