@@ -3,10 +3,10 @@ import styled from "styled-components";
 import { FaEye, FaEdit, FaTrash } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-export function Button({ title, onClick }) {
+export function Button({ title, onClick , color }) {
   return (
     <StyledWrapper>
-      <button type="submit" onClick={onClick} className= "bg-primary w-full">
+      <button type="submit" onClick={onClick} className= {`bg-${color} w-full`}>
         {title}
       </button>
     </StyledWrapper>
@@ -28,7 +28,7 @@ const StyledWrapper = styled.div`
 
   button:hover {
     letter-spacing: 2px;
-    box-shadow: rgba(79, 70, 229, 0.45) 0px 10px 30px
+    box-shadow: rgba(79, 70, 229, 0.45) 0px 10px 30px;
     transform: translateY(-2px);
   }
 

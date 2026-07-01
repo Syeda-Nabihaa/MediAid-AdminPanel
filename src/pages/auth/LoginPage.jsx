@@ -7,13 +7,17 @@ import { auth, db } from "../../firebase/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { showSuccess } from "../../components/Toast";
+
 export default function LoginPage() {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
-const navigate = useNavigate();
+  const navigate = useNavigate();
   const onSubmit = async (data) => {
     try {
       const userCredential = await signInWithEmailAndPassword(
@@ -36,7 +40,10 @@ const navigate = useNavigate();
       const userData = docSnap.data();
 
       if (userData.role === "Admin") {
-        navigate("/dashboard");
+        setTimeout(() => {
+          showSuccess("Login Successful!");
+          navigate("/dashboard");
+        }, 1000);
       } else {
         alert("You are not authorized.");
       }

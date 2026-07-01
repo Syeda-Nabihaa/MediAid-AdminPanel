@@ -1,30 +1,17 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
 // import Table from "../components/Table";
 import { Heading2 } from "../../components/Typography";
 import Table from "../../components/TableComponents";
 import { Button } from "../../components/Button";
 import { Link, useNavigate } from "react-router-dom";
+import { collection, deleteDoc, doc, getDocs } from "firebase/firestore";
+import { db } from "../../firebase/firebase";
+import { showError, showSuccess } from "../../components/Toast";
 
 export default function Products() {
-  const products = [
-    {
-      id: 1,
-      name: "Wireless Mouse",
-      quantity: 20,
-      description: "Ergonomic Mouse",
-      stock: "In Stock",
-      price: "$20",
-    },
-    {
-      id: 2,
-      name: "Keyboard",
-      quantity: 5,
-      description: "Mechanical Keyboard",
-      stock: "Low Stock",
-      price: "$60",
-    },
-  ];
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const columns = [
     {
@@ -61,6 +48,44 @@ export default function Products() {
       label: "Price",
     },
   ];
+
+  const fetchProducts = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, "products"));
+
+      const productList = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setProducts(productList);
+    } catch (error) {
+      console.log("Error fetching products:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+  const deleteProduct = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this product?",
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      await deleteDoc(doc(db, "products", id));
+      showSuccess("Product deleted successfully!");
+
+      // Refresh products
+      fetchProducts();
+    } catch (error) {
+      console.log(error);
+      showError("Failed to delete product.");
+    }
+  };
   const navigate = useNavigate();
   return (
     <div className="p-6">
@@ -85,11 +110,19 @@ export default function Products() {
               <FiEye />
             </button>
 
-            <button className="p-2 bg-blue-100 rounded text-blue-600 hover:bg-blue-200">
+            <button
+              onClick={() =>
+                navigate(`/editproduct/${row.id}`, { state: { product: row } })
+              }
+              className="p-2 bg-blue-100 rounded text-blue-600 hover:bg-blue-200"
+            >
               <FiEdit />
             </button>
 
-            <button className="p-2 bg-red-100 rounded text-red-600 hover:bg-red-200">
+            <button
+              onClick={() => deleteProduct(row.id)}
+              className="p-2 bg-red-100 rounded text-red-600 hover:bg-red-200"
+            >
               <FiTrash2 />
             </button>
           </>
