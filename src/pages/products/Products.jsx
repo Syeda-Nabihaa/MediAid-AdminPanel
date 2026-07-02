@@ -11,6 +11,8 @@ import { showError, showSuccess } from "../../components/Toast";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
 
   const columns = [
@@ -25,6 +27,11 @@ export default function Products() {
     {
       key: "description",
       label: "Description",
+      render: (row) => (
+        <div className="max-w-xs truncate" title={row.description}>
+          {row.description}
+        </div>
+      ),
     },
     {
       key: "stock",
@@ -59,6 +66,7 @@ export default function Products() {
       }));
 
       setProducts(productList);
+      setFilteredProducts(productList);
     } catch (error) {
       console.log("Error fetching products:", error);
     } finally {
@@ -68,6 +76,16 @@ export default function Products() {
   useEffect(() => {
     fetchProducts();
   }, []);
+
+  useEffect(() => {
+    if (selectedCategory === "All") {
+      setFilteredProducts(products);
+    } else {
+      setFilteredProducts(
+        products.filter((product) => product.category === selectedCategory),
+      );
+    }
+  }, [selectedCategory, products]);
   const deleteProduct = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this product?",
@@ -86,21 +104,49 @@ export default function Products() {
       showError("Failed to delete product.");
     }
   };
+  const categories = [
+  "All",
+  "Medicines",
+  "Antiseptics & Cleansers",
+  "Antibiotic Ointments",
+  "Protective Gear",
+  "Pre-Made First Aid Kits",
+];
   const navigate = useNavigate();
   return (
     <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <Heading2 text="PRODUCTS" />
+     <div className="flex flex-col gap-5 mb-6">
+  {/* Heading & Add Button */}
+  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <Heading2 text="PRODUCTS" />
 
-        <Link to="/addproduct">
-          <Button title="Add Product" />
-        </Link>
-      </div>
+    <Link to="/addproduct">
+      <Button title="Add Product" color="primary" />
+    </Link>
+  </div>
 
+  {/* Category Filters */}
+  <div className="flex flex-wrap gap-3">
+    {categories.map((category) => (
+      <button
+        key={category}
+        type="button"
+        onClick={() => setSelectedCategory(category)}
+        className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
+          selectedCategory === category
+            ? "bg-primary text-white border-primary shadow-md"
+            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100 hover:border-primary"
+        }`}
+      >
+        {category}
+      </button>
+    ))}
+  </div>
+</div>
       <Table
         Link={`/product/${products.id}`}
         columns={columns}
-        data={products}
+        data={filteredProducts}
         renderActions={(row) => (
           <>
             <button

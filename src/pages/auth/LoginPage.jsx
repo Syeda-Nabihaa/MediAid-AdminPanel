@@ -112,16 +112,7 @@ export default function LoginPage() {
             )}
           </div>
 
-          {/* <div className="text-right">
-            <button
-              type="button"
-              className="text-primary hover:text-primary-dark text-sm font-medium"
-            >
-              Forgot Password?
-            </button>
-          </div> */}
-
-          <Button title="Login" />
+          <Button title="Login" color="primary" />
         </form>
 
         <div className="mt-8 text-center">

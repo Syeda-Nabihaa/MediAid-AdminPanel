@@ -58,7 +58,7 @@ export default function Table({
               <tr>
                 <td
                   colSpan={columns.length + (renderActions ? 1 : 0)}
-                  className="text-center py-8 text-gray-500"
+                  className="text-center py-8 text-gray-500 "
                 >
                   {emptyMessage}
                 </td>

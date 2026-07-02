@@ -10,19 +10,28 @@ import { showError, showSuccess } from "../../components/Toast";
 
 export default function ProductDetail() {
   const [product, setProduct] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(null);
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
   const fetchProduct = async () => {
+    setSelectedVariant(null);
     try {
       const docRef = doc(db, "products", id);
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
-        setProduct({
-          id: docSnap.id,
-          ...docSnap.data(),
-        });
+        const data = { id: docSnap.id, ...docSnap.data() };
+        setProduct(data);
+
+        // Only auto-select a variant if it actually has a name and price
+        const firstValid = data.variants?.find(
+          (v) => v.name?.trim() && v.price,
+        );
+        if (firstValid) {
+          setSelectedVariant(firstValid);
+        }
       } else {
         console.log("Product not found");
       }
@@ -32,6 +41,7 @@ export default function ProductDetail() {
       setLoading(false);
     }
   };
+
   const deleteProduct = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this product?",
@@ -43,16 +53,17 @@ export default function ProductDetail() {
       await deleteDoc(doc(db, "products", id));
       showSuccess("Product deleted successfully!");
       navigate("/products");
-      // Refresh products
       fetchProduct();
     } catch (error) {
       console.log(error);
       showError("Failed to delete product.");
     }
   };
+
   useEffect(() => {
     fetchProduct();
   }, [id]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -60,9 +71,20 @@ export default function ProductDetail() {
       </div>
     );
   }
+
   if (!product) {
     return <div className="p-6 text-center">Product not found.</div>;
   }
+
+  // Filter out empty/placeholder variants (e.g. blank rows saved from the form)
+  const validVariants = (product.variants || []).filter(
+    (v) => v.name?.trim() && v.price,
+  );
+
+  // Use selected variant's price/quantity if available, otherwise fall back to base product
+  const displayPrice = selectedVariant?.price ?? product.price;
+  const displayQuantity = selectedVariant?.quantity ?? product.quantity;
+
   return (
     <div className="p-6">
       <Heading2 text="PRODUCT DETAILS" />
@@ -74,7 +96,7 @@ export default function ProductDetail() {
             <img
               src={product.image}
               alt={product.name}
-              className="w-full h-[420px] object-contain rounded-xl border p-10"
+              className="w-full h-[420px] object-contain rounded-xl  p-14 border border-border"
             />
           </div>
 
@@ -86,7 +108,7 @@ export default function ProductDetail() {
               </h1>
 
               <p className="text-2xl font-semibold text-blue-600 mt-3">
-                Rs {product.price}
+                Rs {displayPrice}
               </p>
 
               <span
@@ -101,9 +123,40 @@ export default function ProductDetail() {
                 {product.stock}
               </span>
 
+              {/* Variants */}
+              {validVariants.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="font-semibold text-gray-700 mb-2">
+                    Select Variant
+                  </h3>
+                  <div className="flex flex-wrap gap-3">
+                    {validVariants.map((variant, index) => {
+                      const isSelected =
+                        selectedVariant &&
+                        selectedVariant.name === variant.name;
+
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => setSelectedVariant(variant)}
+                          className={`px-4 py-2 rounded-xl border text-sm font-medium transition ${
+                            isSelected
+                              ? "bg-primary text-white "
+                              : "bg-gray-50 text-gray-700 border-gray-300 hover:border-primary"
+                          }`}
+                        >
+                          {variant.name} — {variant.quantity}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-8 space-y-5">
                 <div className="grid grid-cols-2 gap-4">
                   <InfoCard title="Quantity" value={product.quantity} />
+                  <InfoCard title="Category" value={product.category} />
                   <InfoCard
                     title="Created"
                     value={
@@ -164,7 +217,7 @@ export default function ProductDetail() {
 
 function InfoCard({ title, value }) {
   return (
-    <div className="bg-gray-50 rounded-xl p-4 border">
+    <div className="bg-gray-50 rounded-xl p-4 ">
       <p className="text-sm text-gray-500">{title}</p>
       <p className="text-lg font-semibold text-gray-800 mt-1">{value}</p>
     </div>

@@ -28,10 +28,40 @@ export default function AddProducts() {
   const { state } = useLocation();
   console.log(state);
   const { id } = useParams();
+  const navigate = useNavigate();
+
   const [previewImage, setPreviewImage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  
   const selectedImage = watch("image");
-  const navigate = useNavigate();
+  const [variants, setVariants] = useState([
+    {
+      name: "",
+      quantity: "",
+      price: "",
+    },
+  ]);
+  const addVariant = () => {
+    setVariants([
+      ...variants,
+      {
+        name: "",
+        quantity: "",
+        price: "",
+      },
+    ]);
+  };
+
+  const removeVariant = (index) => {
+    setVariants(variants.filter((_, i) => i !== index));
+  };
+
+  const handleVariantChange = (index, field, value) => {
+    const updated = [...variants];
+    updated[index][field] = value;
+    setVariants(updated);
+  };
+
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
@@ -46,15 +76,22 @@ export default function AddProducts() {
         name: data.name,
         quantity: Number(data.quantity),
         price: Number(data.price),
+        variants: variants.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: Number(item.price),
+        })),
         stock: data.stock,
+        category: data.category,
         description: data.description,
         image: imageUrl,
       };
+      console.log(productData);
 
       if (id) {
         // Edit existing product
         const productRef = doc(db, "products", id);
-
+        console.log(`updated product ${productRef}`);
         await updateDoc(productRef, productData);
         showSuccess("Product Updated Successfully!");
         navigate("/products");
@@ -64,9 +101,8 @@ export default function AddProducts() {
           ...productData,
           createdAt: new Date(),
         });
-        showSuccess("Product Added Successfully!");
+        showSuccess("Product Added Successfxully!");
         navigate("/products");
-        
       }
 
       reset();
@@ -81,12 +117,24 @@ export default function AddProducts() {
     if (id && product) {
       reset({
         name: product.name,
-        quantity: product.quantity,
         price: product.price,
+        quantity: product.quantity,
         stock: product.stock,
+        category: product.category,
         description: product.description,
       });
+
       setPreviewImage(product.image);
+
+      setVariants(
+        product.variants || [
+          {
+            name: "",
+            quantity: "",
+            price: "",
+          },
+        ],
+      );
     }
   }, [id, product, reset]);
   useEffect(() => {
@@ -187,6 +235,152 @@ export default function AddProducts() {
                 </p>
               )}
             </div>
+            <div>
+              <label className="block mb-2 font-medium">Category</label>
+              <Select
+                register={register}
+                name="category"
+                options={{
+                  required: "Category is required",
+                }}
+              >
+                <option value="">Select Category</option>
+                <option value="Medicines">Medicines</option>
+                <option value="Antiseptics & Cleansers">
+                  Antiseptics & Cleansers
+                </option>
+                <option value="Antibiotic Ointments">
+                  Antibiotic Ointments
+                </option>
+                <option value="Protective Gear">Protective Gear</option>
+                <option value="Pre-Made First Aid Kits">
+                  Pre-Made First Aid Kits
+                </option>
+              </Select>
+              {errors.category && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.category.message}
+                </p>
+              )}
+            </div>
+            {/* Product Variants */}
+            <div className="md:col-span-2 mt-2">
+              <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
+                {/* Header */}
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b p-5">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800">
+                      Product Variants
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      Add different packaging options with their respective
+                      prices.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addVariant}
+                    className="bg-primary text-white px-5 py-2 rounded-lg hover:opacity-90 transition font-medium"
+                  >
+                    + Add Variant
+                  </button>
+                </div>
+
+                {/* Body */}
+                <div className="p-5 space-y-5">
+                  {variants.map((variant, index) => (
+                    <div
+                      key={index}
+                      className="rounded-xl border border-gray-200 bg-gray-50 p-5"
+                    >
+                      <div className="flex justify-between items-center mb-4">
+                        <h4 className="font-semibold text-gray-700">
+                          Variant #{index + 1}
+                        </h4>
+
+                        {variants.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeVariant(index)}
+                            className="text-red-600 hover:text-red-700 text-sm font-medium"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        {/* Variant Name */}
+                        <div>
+                          <label className="block mb-2 text-sm font-medium">
+                            Variant Name
+                          </label>
+
+                          <input
+                            type="text"
+                            placeholder="e.g. 1 Strip"
+                            value={variant.name}
+                            onChange={(e) =>
+                              handleVariantChange(index, "name", e.target.value)
+                            }
+                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Quantity */}
+                        <div>
+                          <label className="block mb-2 text-sm font-medium">
+                            Pack Size
+                          </label>
+
+                          <input
+                            type="text"
+                            placeholder="e.g. 10 Tablets"
+                            value={variant.quantity}
+                            onChange={(e) =>
+                              handleVariantChange(
+                                index,
+                                "quantity",
+                                e.target.value,
+                              )
+                            }
+                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Price */}
+                        <div>
+                          <label className="block mb-2 text-sm font-medium">
+                            Price (Rs.)
+                          </label>
+
+                          <input
+                            type="number"
+                            placeholder="0"
+                            value={variant.price}
+                            onChange={(e) =>
+                              handleVariantChange(
+                                index,
+                                "price",
+                                e.target.value,
+                              )
+                            }
+                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  {variants.length === 0 && (
+                    <div className="text-center py-8 border rounded-lg bg-gray-50 text-gray-500">
+                      No variants added yet.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
           {/* Product Image */}
           <div className="space-y-4 bg-gray-50 p-4 rounded-xl mt-4 mb-4">
@@ -243,7 +437,10 @@ export default function AddProducts() {
             >
               Reset
             </button>
-            <Button title={id ? "Update Product" : "Add Product"} color='primary' />
+            <Button
+              title={id ? "Update Product" : "Add Product"}
+              color="primary"
+            />
           </div>
         </form>
       </div>
