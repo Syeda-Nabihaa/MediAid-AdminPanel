@@ -14,6 +14,8 @@ import LoginPage from "./pages/auth/LoginPage";
 import Profile from "./pages/profile/Profile";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import OrderTable from "./pages/orders/OrderTable";
+import OrderDetails from "./pages/orders/OrderDetails";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -29,6 +31,8 @@ function App() {
         <Route path='/editproduct/:id' element={<AddProducts />} />
         <Route path='/product/:id' element={<ProductDetail />} />
         <Route path='/profile' element={<Profile />} />
+        <Route path='/orders' element={<OrderTable />} />
+        <Route path='/order/:id' element={<OrderDetails />} />
         </Route>
       </Routes>
        <ToastContainer

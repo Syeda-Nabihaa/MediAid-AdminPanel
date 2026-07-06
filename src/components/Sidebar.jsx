@@ -28,8 +28,8 @@ export function AdminSidebar() {
       icon: <IconPackages className="h-5 w-5 shrink-0" />,
     },
     {
-      label: "Settings",
-      to: "/settings",
+      label: "Orders",
+      to: "/orders",
       icon: <IconSettings className="h-5 w-5 shrink-0" />,
     },
     {

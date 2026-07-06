@@ -105,44 +105,44 @@ export default function Products() {
     }
   };
   const categories = [
-  "All",
-  "Medicines",
-  "Antiseptics & Cleansers",
-  "Antibiotic Ointments",
-  "Protective Gear",
-  "Pre-Made First Aid Kits",
-];
+    "All",
+    "Medicines",
+    "Antiseptics & Cleansers",
+    "Antibiotic Ointments",
+    "Protective Gear",
+    "Pre-Made First Aid Kits",
+  ];
   const navigate = useNavigate();
   return (
     <div className="p-6">
-     <div className="flex flex-col gap-5 mb-6">
-  {/* Heading & Add Button */}
-  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-    <Heading2 text="PRODUCTS" />
+      <div className="flex flex-col gap-5 mb-6">
+        {/* Heading & Add Button */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <Heading2 text="PRODUCTS" />
 
-    <Link to="/addproduct">
-      <Button title="Add Product" color="primary" />
-    </Link>
-  </div>
+          <Link to="/addproduct">
+            <Button title="Add Product" color="primary" />
+          </Link>
+        </div>
 
-  {/* Category Filters */}
-  <div className="flex flex-wrap gap-3">
-    {categories.map((category) => (
-      <button
-        key={category}
-        type="button"
-        onClick={() => setSelectedCategory(category)}
-        className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
-          selectedCategory === category
-            ? "bg-primary text-white border-primary shadow-md"
-            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100 hover:border-primary"
-        }`}
-      >
-        {category}
-      </button>
-    ))}
-  </div>
-</div>
+        {/* Category Filters */}
+        <div className="flex flex-wrap gap-3">
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setSelectedCategory(category)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
+                selectedCategory === category
+                  ? "bg-primary text-white border-primary shadow-md"
+                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100 hover:border-primary"
+              }`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </div>
       <Table
         Link={`/product/${products.id}`}
         columns={columns}
