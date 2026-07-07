@@ -35,7 +35,7 @@ export default function Table({
               data.map((row, index) => (
                 <tr
                   key={index}
-                  className="border-b hover:bg-gray-50 transition"
+                  className="border-b border-gray-300  hover:bg-gray-50 transition"
                 >
                   {columns.map((column) => (
                     <td key={column.key} className="px-6 py-4">

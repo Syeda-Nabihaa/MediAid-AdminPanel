@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { FaUserDoctor } from "react-icons/fa6";
 import { Input } from "../../components/InputFields";
 import { Button } from "../../components/Button";
 import { auth, db } from "../../firebase/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { browserLocalPersistence, onAuthStateChanged, setPersistence, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -18,8 +18,21 @@ export default function LoginPage() {
     formState: { errors },
   } = useForm();
   const navigate = useNavigate();
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      console.log("LoginPage User:", user);
+
+      if (user) {
+        navigate("/dashboard", { replace: true });
+      }
+    });
+
+    return () => unsubscribe();
+  }, [navigate]);
   const onSubmit = async (data) => {
     try {
+      await setPersistence(auth, browserLocalPersistence);
+
       const userCredential = await signInWithEmailAndPassword(
         auth,
         data.email,
@@ -40,6 +53,7 @@ export default function LoginPage() {
       const userData = docSnap.data();
 
       if (userData.role === "Admin") {
+        localStorage.setItem("lastLogin", Date.now().toString());
         setTimeout(() => {
           showSuccess("Login Successful!");
           navigate("/dashboard");

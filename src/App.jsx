@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import heroImg from "./assets/hero.png";
 import "./App.css";
-import app from "./firebase/firebase";
+import app, { auth } from "./firebase/firebase";
 import { AdminSidebar } from "./components/Sidebar";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useNavigate } from "react-router-dom";
 import Products from "./pages/products/Products";
 import DashBoard from "./pages/Dashboard";
 import AddProducts from "./pages/products/AddProducts";
@@ -16,30 +16,34 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import OrderTable from "./pages/orders/OrderTable";
 import OrderDetails from "./pages/orders/OrderDetails";
+import { signOut } from "firebase/auth";
+import ProtectedRoute from "./service/ProtectedRoute";
 
 function App() {
-  const [count, setCount] = useState(0);
   console.log("Firebase Connected:", app);
+
   return (
     <>
       <Routes>
-        <Route path='/' element={<LoginPage />} />
-        <Route element={<AdminSidebar />}>
-        <Route path='/dashboard' element={<DashBoard />} />
-        <Route path='/products' element={<Products />} />
-        <Route path='/addproduct' element={<AddProducts />} />
-        <Route path='/editproduct/:id' element={<AddProducts />} />
-        <Route path='/product/:id' element={<ProductDetail />} />
-        <Route path='/profile' element={<Profile />} />
-        <Route path='/orders' element={<OrderTable />} />
-        <Route path='/order/:id' element={<OrderDetails />} />
+        <Route path="/" element={<LoginPage />} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AdminSidebar />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<DashBoard />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/addproduct" element={<AddProducts />} />
+          <Route path="/editproduct/:id" element={<AddProducts />} />
+          <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/orders" element={<OrderTable />} />
+          <Route path="/order/:id" element={<OrderDetails />} />
         </Route>
       </Routes>
-       <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        theme="colored"
-      />
+      <ToastContainer position="top-right" autoClose={2000} theme="colored" />
     </>
   );
 }

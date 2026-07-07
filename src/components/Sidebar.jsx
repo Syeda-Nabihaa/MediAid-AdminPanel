@@ -7,6 +7,7 @@ import {
   IconBox,
   IconPackages,
   IconSettings,
+  IconTruckDelivery,
   IconUserBolt,
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
@@ -30,7 +31,7 @@ export function AdminSidebar() {
     {
       label: "Orders",
       to: "/orders",
-      icon: <IconSettings className="h-5 w-5 shrink-0" />,
+      icon: <IconTruckDelivery  className="h-5 w-5 shrink-0" />,
     },
     {
       label: "Logout",
