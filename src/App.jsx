@@ -18,6 +18,8 @@ import OrderTable from "./pages/orders/OrderTable";
 import OrderDetails from "./pages/orders/OrderDetails";
 import { signOut } from "firebase/auth";
 import ProtectedRoute from "./service/ProtectedRoute";
+import UserTable from "./pages/users/UserTable";
+import Userdetails from "./pages/users/Userdetails";
 
 function App() {
   console.log("Firebase Connected:", app);
@@ -35,6 +37,8 @@ function App() {
         >
           <Route path="/dashboard" element={<DashBoard />} />
           <Route path="/products" element={<Products />} />
+          <Route path="/users" element={<UserTable />} />
+          <Route path="/user/:id" element={<Userdetails />} />
           <Route path="/addproduct" element={<AddProducts />} />
           <Route path="/editproduct/:id" element={<AddProducts />} />
           <Route path="/product/:id" element={<ProductDetail />} />

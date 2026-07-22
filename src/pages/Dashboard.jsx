@@ -64,7 +64,7 @@ export default function DashBoard() {
 
           <table className="w-full">
             <thead>
-              <tr className="border-b text-left text-sm text-gray-500">
+              <tr className="border-b text-left text-sm text-gray-500 border-gray-300">
                 <th className="pb-3">Order ID</th>
                 <th className="pb-3">Customer</th>
                 <th className="pb-3">Status</th>
@@ -75,7 +75,7 @@ export default function DashBoard() {
             <tbody>
               {recentOrders.length > 0 ? (
                 recentOrders.map((order) => (
-                  <tr key={order.id} className="border-b">
+                  <tr key={order.id} className="border-b border-gray-300">
                     <td className="py-4">#{order.id.slice(0, 6)}</td>
 
                     <td>{order.userName}</td>

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { Sidebar, SidebarBody, SidebarLink } from "./ui/SidebarUi";
 import {
@@ -13,6 +11,7 @@ import {
 import { motion } from "motion/react";
 import { cn } from "../lib/Utils";
 import { Link, Outlet } from "react-router-dom";
+import { FaUser } from "react-icons/fa";
 
 export function AdminSidebar() {
   const [open, setOpen] = useState(false);
@@ -24,6 +23,11 @@ export function AdminSidebar() {
       icon: <IconBox className="h-5 w-5 shrink-0" />,
     },
     {
+      label: "Users",
+      to: "/users",
+      icon: <IconUserBolt className="h-5 w-5 shrink-0" />,
+    },
+    {
       label: "Products",
       to: "/products",
       icon: <IconPackages className="h-5 w-5 shrink-0" />,
@@ -31,7 +35,7 @@ export function AdminSidebar() {
     {
       label: "Orders",
       to: "/orders",
-      icon: <IconTruckDelivery  className="h-5 w-5 shrink-0" />,
+      icon: <IconTruckDelivery className="h-5 w-5 shrink-0" />,
     },
     {
       label: "Logout",
@@ -41,14 +45,9 @@ export function AdminSidebar() {
   ];
 
   return (
-    <div
-      className={cn(
-        "flex h-screen w-full overflow-hidden bg-background"
-      )}
-    >
+    <div className={cn("flex h-screen w-full overflow-hidden bg-background")}>
       <Sidebar open={open} setOpen={setOpen}>
         <SidebarBody className="justify-between">
-
           {/* Top */}
           <div className="flex flex-col overflow-y-auto">
             {open ? <Logo /> : <LogoIcon />}
@@ -67,16 +66,11 @@ export function AdminSidebar() {
                 label: "Admin",
                 to: "/profile",
                 icon: (
-                  <img
-                    src="https://assets.aceternity.com/manu.png"
-                    alt="Admin"
-                    className="h-10 w-10 rounded-full border border-border object-cover"
-                  />
+                <FaUser/>
                 ),
               }}
             />
           </div>
-
         </SidebarBody>
       </Sidebar>
 
@@ -89,10 +83,7 @@ export function AdminSidebar() {
 
 export const Logo = () => {
   return (
-    <Link
-      to="/"
-      className="flex items-center gap-3"
-    >
+    <Link to="/" className="flex items-center gap-3">
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-md">
         <span className="text-lg font-bold">M</span>
       </div>
@@ -110,10 +101,7 @@ export const Logo = () => {
 
 export const LogoIcon = () => {
   return (
-    <Link
-      to="/"
-      className="flex justify-center"
-    >
+    <Link to="/" className="flex justify-center">
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-md">
         <span className="text-lg font-bold">M</span>
       </div>

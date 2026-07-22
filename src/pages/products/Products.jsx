@@ -117,13 +117,13 @@ export default function Products() {
     <div className="p-6">
       <div className="flex flex-col gap-5 mb-6">
         {/* Heading & Add Button */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <Heading2 text="PRODUCTS" />
 
           <Link to="/addproduct">
             <Button title="Add Product" color="primary" />
           </Link>
-        </div>
+        </div> 
 
         {/* Category Filters */}
         <div className="flex flex-wrap gap-3">
