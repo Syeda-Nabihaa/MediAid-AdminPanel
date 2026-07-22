@@ -45,8 +45,8 @@ export function AdminSidebar() {
   ];
 
   return (
-    <div className={cn("flex h-screen w-full overflow-hidden bg-background")}>
-      <Sidebar open={open} setOpen={setOpen}>
+<div className="flex h-screen w-full flex-col md:flex-row overflow-hidden bg-background">
+        <Sidebar open={open} setOpen={setOpen}>
         <SidebarBody className="justify-between">
           {/* Top */}
           <div className="flex flex-col overflow-y-auto">
@@ -74,8 +74,12 @@ export function AdminSidebar() {
         </SidebarBody>
       </Sidebar>
 
-      <main className="flex-1 overflow-y-auto bg-gray-50 p-8">
-        <Outlet />
+<main
+  className={cn(
+    "flex-1 overflow-y-auto bg-gray-50 p-8",
+    open && "hidden md:block"
+  )}
+>        <Outlet />
       </main>
     </div>
   );

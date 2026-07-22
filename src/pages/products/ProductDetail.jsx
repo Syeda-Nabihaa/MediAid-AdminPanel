@@ -86,132 +86,140 @@ export default function ProductDetail() {
   const displayQuantity = selectedVariant?.quantity ?? product.quantity;
 
   return (
-    <div className="p-6">
-      <Heading2 text="PRODUCT DETAILS" />
+   <div className="p-3 md:p-6">
+  <Heading2 text="PRODUCT DETAILS" />
 
-      <div className="bg-white rounded-2xl shadow-lg mt-6 overflow-hidden">
-        <div className="grid lg:grid-cols-2 gap-10 p-8">
-          {/* Product Image */}
-          <div className="">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-full h-[420px] object-contain rounded-xl  p-14 border border-border"
+  <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-lg">
+    <div className="grid grid-cols-1 gap-8 p-4 md:p-6 lg:grid-cols-2 lg:gap-10 lg:p-8">
+      {/* Product Image */}
+      <div className="flex items-center justify-center">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="h-64 w-full rounded-xl border border-border object-contain p-6 sm:h-80 md:h-96 lg:h-[420px] lg:p-12"
+        />
+      </div>
+
+      {/* Product Info */}
+      <div className="flex flex-col justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800 md:text-3xl">
+            {product.name}
+          </h1>
+
+          <p className="mt-3 text-xl font-semibold text-blue-600 md:text-2xl">
+            Rs {displayPrice}
+          </p>
+
+          <span
+            className={`mt-4 inline-block rounded-full px-4 py-2 text-sm font-semibold ${
+              product.stock === "In Stock"
+                ? "bg-green-100 text-green-700"
+                : product.stock === "Low Stock"
+                ? "bg-yellow-100 text-yellow-700"
+                : "bg-red-100 text-red-700"
+            }`}
+          >
+            {product.stock}
+          </span>
+
+          {/* Variants */}
+          {validVariants.length > 0 && (
+            <div className="mt-6">
+              <h3 className="mb-3 font-semibold text-gray-700">
+                Select Variant
+              </h3>
+
+              <div className="flex flex-wrap gap-2 md:gap-3">
+                {validVariants.map((variant, index) => {
+                  const isSelected =
+                    selectedVariant &&
+                    selectedVariant.name === variant.name;
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedVariant(variant)}
+                      className={`rounded-xl border px-3 py-2 text-sm font-medium transition md:px-4 ${
+                        isSelected
+                          ? "bg-primary text-white"
+                          : "border-gray-300 bg-gray-50 text-gray-700 hover:border-primary"
+                      }`}
+                    >
+                      {variant.name} — {variant.quantity}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-8 space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <InfoCard title="Quantity" value={product.quantity} />
+
+              <InfoCard title="Category" value={product.category} />
+
+              <InfoCard
+                title="Created"
+                value={
+                  product.createdAt
+                    ? new Date(
+                        product.createdAt.seconds * 1000
+                      ).toLocaleDateString()
+                    : "-"
+                }
+              />
+            </div>
+
+            <div>
+              <h3 className="mb-2 font-semibold text-gray-700">
+                Description
+              </h3>
+
+              <p className="leading-6 text-gray-600 md:leading-7">
+                {product.description}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="w-full sm:w-auto">
+            <Button
+              onClick={() => {
+                navigate(`/editproduct/${product.id}`, {
+                  state: { product },
+                });
+              }}
+              color="primary"
+              title={
+                <span className="flex items-center justify-center gap-2">
+                  <FiEdit />
+                  Edit Product
+                </span>
+              }
             />
           </div>
 
-          {/* Product Info */}
-          <div className="flex flex-col justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800">
-                {product.name}
-              </h1>
-
-              <p className="text-2xl font-semibold text-blue-600 mt-3">
-                Rs {displayPrice}
-              </p>
-
-              <span
-                className={`inline-block mt-4 px-4 py-2 rounded-full text-sm font-semibold ${
-                  product.stock === "In Stock"
-                    ? "bg-green-100 text-green-700"
-                    : product.stock === "Low Stock"
-                      ? "bg-yellow-100 text-yellow-700"
-                      : "bg-red-100 text-red-700"
-                }`}
-              >
-                {product.stock}
-              </span>
-
-              {/* Variants */}
-              {validVariants.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="font-semibold text-gray-700 mb-2">
-                    Select Variant
-                  </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {validVariants.map((variant, index) => {
-                      const isSelected =
-                        selectedVariant &&
-                        selectedVariant.name === variant.name;
-
-                      return (
-                        <button
-                          key={index}
-                          onClick={() => setSelectedVariant(variant)}
-                          className={`px-4 py-2 rounded-xl border text-sm font-medium transition ${
-                            isSelected
-                              ? "bg-primary text-white "
-                              : "bg-gray-50 text-gray-700 border-gray-300 hover:border-primary"
-                          }`}
-                        >
-                          {variant.name} — {variant.quantity}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-8 space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <InfoCard title="Quantity" value={product.quantity} />
-                  <InfoCard title="Category" value={product.category} />
-                  <InfoCard
-                    title="Created"
-                    value={
-                      product.createdAt
-                        ? new Date(
-                            product.createdAt.seconds * 1000,
-                          ).toLocaleDateString()
-                        : "-"
-                    }
-                  />
-                </div>
-
-                <div>
-                  <h3 className="font-semibold text-gray-700 mb-2">
-                    Description
-                  </h3>
-
-                  <p className="text-gray-600 leading-7">
-                    {product.description}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex gap-4 mt-10 ">
-              <Button
-                onClick={() => {
-                  navigate(`/editproduct/${product.id}`, {
-                    state: { product },
-                  });
-                }}
-                color="primary"
-                title={
-                  <span className="flex items-center gap-2">
-                    <FiEdit />
-                    Edit Product
-                  </span>
-                }
-              />
-              <Button
-                color="primary"
-                title={
-                  <span className="flex items-center gap-2">
-                    <FiTrash2 />
-                    Delete
-                  </span>
-                }
-                onClick={() => deleteProduct(product.id)}
-              />
-            </div>
+          <div className="w-full sm:w-auto">
+            <Button
+              color="primary"
+              onClick={() => deleteProduct(product.id)}
+              title={
+                <span className="flex items-center justify-center gap-2">
+                  <FiTrash2 />
+                  Delete
+                </span>
+              }
+            />
           </div>
         </div>
       </div>
     </div>
+  </div>
+</div>
   );
 }
 

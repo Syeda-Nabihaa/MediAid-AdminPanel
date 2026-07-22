@@ -6,24 +6,23 @@ export default function Table({
   renderActions,
   emptyMessage = "No data found.",
 }) {
-    
   return (
-    <div className="bg-white rounded-xl shadow overflow-hidden">
+    <div className="rounded-xl bg-white shadow">
       <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        <table className="min-w-full whitespace-nowrap">
           <thead className="bg-gray-100">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="px-6 py-4 text-sm font-semibold uppercase text-gray-700"
+                  className="px-3 py-3 text-xs font-semibold uppercase text-gray-700 sm:px-6 sm:py-4 sm:text-sm"
                 >
                   {column.label}
                 </th>
               ))}
 
               {renderActions && (
-                <th className="px-6 py-4 text-center text-sm font-semibold uppercase text-gray-700">
+                <th className="px-3 py-3 text-center text-xs font-semibold uppercase text-gray-700 sm:px-6 sm:py-4 sm:text-sm">
                   Actions
                 </th>
               )}
@@ -35,10 +34,13 @@ export default function Table({
               data.map((row, index) => (
                 <tr
                   key={index}
-                  className="border-b border-gray-300  hover:bg-gray-50 transition"
+                  className="border-b border-gray-200 hover:bg-gray-50 transition"
                 >
                   {columns.map((column) => (
-                    <td key={column.key} className="px-6 py-4">
+                    <td
+                      key={column.key}
+                      className="max-w-[180px] truncate px-3 py-3 text-sm sm:px-6 sm:py-4"
+                    >
                       {column.render
                         ? column.render(row)
                         : row[column.key]}
@@ -46,7 +48,7 @@ export default function Table({
                   ))}
 
                   {renderActions && (
-                    <td className="px-6 py-4">
+                    <td className="px-3 py-3 sm:px-6 sm:py-4">
                       <div className="flex justify-center gap-2">
                         {renderActions(row)}
                       </div>
@@ -58,7 +60,7 @@ export default function Table({
               <tr>
                 <td
                   colSpan={columns.length + (renderActions ? 1 : 0)}
-                  className="text-center py-8 text-gray-500 "
+                  className="py-8 text-center text-gray-500"
                 >
                   {emptyMessage}
                 </td>

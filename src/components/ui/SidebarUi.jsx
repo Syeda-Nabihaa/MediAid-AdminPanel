@@ -75,47 +75,44 @@ export const MobileSidebar = ({ className, children, ...props }) => {
   const { open, setOpen } = useSidebar();
 
   return (
-    <>
-      <div
-        className={cn(
-          "flex h-16 w-full items-center justify-between border-b border-border bg-background px-4 md:hidden"
-        )}
-        {...props}
+   <>
+  {/* Mobile Header */}
+  <div
+    className="flex h-16 w-full items-center justify-between border-b border-border bg-background px-4 md:hidden"
+    {...props}
+  >
+    <div className="font-semibold text-heading">
+      MediAid AI
+    </div>
+
+    <IconMenu2
+      className="cursor-pointer text-heading"
+      onClick={() => setOpen(true)}
+    />
+  </div>
+
+  {/* Drawer */}
+  <AnimatePresence>
+    {open && (
+      <motion.div
+        initial={{ x: "-100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "-100%" }}
+        transition={{ duration: 0.25 }}
+        className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-background border-r border-border shadow-xl p-6 md:hidden"
       >
-        <div className="font-semibold text-heading">
-          MediAid AI
-        </div>
+        <button
+          className="absolute right-5 top-5"
+          onClick={() => setOpen(false)}
+        >
+          <IconX />
+        </button>
 
-        <IconMenu2
-          className="cursor-pointer text-heading"
-          onClick={() => setOpen(!open)}
-        />
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.25 }}
-              className={cn(
-                "fixed inset-0 z-50 flex h-full w-72 flex-col justify-between bg-background border-r border-border p-6 shadow-xl",
-                className
-              )}
-            >
-              <div
-                className="absolute right-5 top-5 cursor-pointer"
-                onClick={() => setOpen(false)}
-              >
-                <IconX className="text-heading" />
-              </div>
-
-              {children}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </>
+        {children}
+      </motion.div>
+    )}
+  </AnimatePresence>
+</>
   );
 };
 

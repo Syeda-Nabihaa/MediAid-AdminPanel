@@ -85,21 +85,7 @@ export default function UserTable() {
               <FiEye />
             </button>
 
-            <button
-              // onClick={() =>
-              //   navigate(`/editproduct/${row.id}`, { state: { product: row } })
-              // }
-              className="p-2 bg-blue-100 rounded text-blue-600 hover:bg-blue-200"
-            >
-              <FiEdit />
-            </button>
-
-            <button
-              // onClick={() => deleteProduct(row.id)}
-              className="p-2 bg-red-100 rounded text-red-600 hover:bg-red-200"
-            >
-              <FiTrash2 />
-            </button>
+          
           </>
         )}
       />
