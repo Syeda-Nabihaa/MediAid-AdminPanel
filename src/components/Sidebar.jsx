@@ -38,6 +38,11 @@ export function AdminSidebar() {
       icon: <IconTruckDelivery className="h-5 w-5 shrink-0" />,
     },
     {
+      label: "Events",
+      to: "/events",
+      icon: <IconTruckDelivery className="h-5 w-5 shrink-0" />,
+    },
+    {
       label: "Logout",
       to: "/logout",
       icon: <IconArrowLeft className="h-5 w-5 shrink-0" />,

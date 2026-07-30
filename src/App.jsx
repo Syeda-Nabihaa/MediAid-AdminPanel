@@ -20,6 +20,8 @@ import { signOut } from "firebase/auth";
 import ProtectedRoute from "./service/ProtectedRoute";
 import UserTable from "./pages/users/UserTable";
 import Userdetails from "./pages/users/Userdetails";
+import Events from "./pages/events/Events";
+import AddEvents from "./pages/events/AddEvents";
 
 function App() {
   console.log("Firebase Connected:", app);
@@ -45,6 +47,8 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/orders" element={<OrderTable />} />
           <Route path="/order/:id" element={<OrderDetails />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/addevents" element={<AddEvents />} />
         </Route>
       </Routes>
       <ToastContainer position="top-right" autoClose={2000} theme="colored" />
