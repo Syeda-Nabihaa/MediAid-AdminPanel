@@ -58,6 +58,7 @@ export default function Events() {
       key: "status",
       label: "Status",
     },
+    
   ];
 
   const fetchEvents = async () => {
