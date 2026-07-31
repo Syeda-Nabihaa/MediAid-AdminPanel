@@ -27,9 +27,9 @@ export default function AddEvents() {
   const { id } = useParams();
   const { register, handleSubmit, reset, setValue, watch } = useForm();
   const [loading, setLoading] = useState(false);
-const [imagePreview, setImagePreview] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
 
-const selectedImage = watch("image");
+  const selectedImage = watch("image");
   const onSubmit = async (data) => {
     try {
       setLoading(true);
@@ -101,14 +101,14 @@ const selectedImage = watch("image");
     }
   }, [id]);
   useEffect(() => {
-  if (selectedImage && selectedImage.length > 0) {
-    const objectUrl = URL.createObjectURL(selectedImage[0]);
+    if (selectedImage && selectedImage.length > 0) {
+      const objectUrl = URL.createObjectURL(selectedImage[0]);
 
-    setImagePreview(objectUrl);
+      setImagePreview(objectUrl);
 
-    return () => URL.revokeObjectURL(objectUrl);
-  }
-}, [selectedImage]);
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+  }, [selectedImage]);
 
   const fetchEvent = async () => {
     try {
@@ -126,7 +126,7 @@ const selectedImage = watch("image");
         setValue("country", event.country);
         setValue("link", event.link);
         setValue("status", event.status);
-          setImagePreview(event.image);
+        setImagePreview(event.image);
       }
     } catch (err) {
       console.log(err);
@@ -185,25 +185,55 @@ const selectedImage = watch("image");
             />
           </div>
 
-      <div className="space-y-4">
+          <div className="space-y-4">
+            {imagePreview && (
+              <div className="flex justify-center">
+                <div className="relative group">
+                  <img
+                    src={imagePreview}
+                    alt="Event preview"
+                    className="w-full max-w-md h-60 object-cover rounded-lg shadow-md border border-gray-200"
+                  />
 
-  {imagePreview && (
-    <div className="flex justify-center">
-      <img
-        src={imagePreview}
-        alt="Preview"
-        className="w-full max-w-md h-60 object-cover rounded-xl border shadow"
-      />
-    </div>
-  )}
+                  <button
+                    type="button"
+                    onClick={() => setImagePreview(null)}
+                    className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 shadow-lg transition-colors"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
 
-  <FileInput
-    register={register}
-    name="image"
-    options={!id ? { required: true } : {}}
-  />
-
-</div>
+            <div
+              className={`${imagePreview ? "border-t border-gray-200 pt-4" : ""}`}
+            >
+              <FileInput
+                register={register}
+                name="image"
+                options={!id ? { required: true } : {}}
+                className="w-full"
+              />
+              {!id && (
+                <p className="text-xs text-gray-400 mt-1.5">
+                  * Image is required
+                </p>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-5">
             <Input
               placeholder="Event Link"

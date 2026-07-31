@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { db } from "../../firebase/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import Loader from "../../components/Loader";
@@ -99,6 +99,9 @@ export default function EventsDetails() {
             <InfoCard title="Time" value={event.time} />
             <InfoCard title="Location" value={event.location} />
             <InfoCard title="Country" value={event.country} />
+            <a href={event.link} target="_blank">
+            <InfoCard title="Link" value={event.link} />
+            </a>
           </div>
 
           <div className="mt-10">
