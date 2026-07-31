@@ -7,6 +7,7 @@ import { deleteDoc, doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase/firebase";
 import Loader from "../../components/Loader";
 import { showError, showSuccess } from "../../components/Toast";
+import { InfoCard } from "../../components/Cards";
 
 export default function ProductDetail() {
   const [product, setProduct] = useState(null);
@@ -223,11 +224,3 @@ export default function ProductDetail() {
   );
 }
 
-function InfoCard({ title, value }) {
-  return (
-    <div className="bg-gray-50 rounded-xl p-4 ">
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="text-lg font-semibold text-gray-800 mt-1">{value}</p>
-    </div>
-  );
-}

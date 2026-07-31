@@ -3,6 +3,7 @@ import { Sidebar, SidebarBody, SidebarLink } from "./ui/SidebarUi";
 import {
   IconArrowLeft,
   IconBox,
+  IconCalendarEvent,
   IconPackages,
   IconSettings,
   IconTruckDelivery,
@@ -40,7 +41,7 @@ export function AdminSidebar() {
     {
       label: "Events",
       to: "/events",
-      icon: <IconTruckDelivery className="h-5 w-5 shrink-0" />,
+      icon: <IconCalendarEvent  className="h-5 w-5 shrink-0" />,
     },
     {
       label: "Logout",

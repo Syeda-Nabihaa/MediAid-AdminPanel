@@ -22,6 +22,7 @@ import UserTable from "./pages/users/UserTable";
 import Userdetails from "./pages/users/Userdetails";
 import Events from "./pages/events/Events";
 import AddEvents from "./pages/events/AddEvents";
+import EventsDetails from "./pages/events/EventsDetails";
 
 function App() {
   console.log("Firebase Connected:", app);
@@ -49,6 +50,8 @@ function App() {
           <Route path="/order/:id" element={<OrderDetails />} />
           <Route path="/events" element={<Events />} />
           <Route path="/addevents" element={<AddEvents />} />
+          <Route path="/editevent/:id" element={<AddEvents />} />
+          <Route path="/event/:id" element={<EventsDetails />} />
         </Route>
       </Routes>
       <ToastContainer position="top-right" autoClose={2000} theme="colored" />

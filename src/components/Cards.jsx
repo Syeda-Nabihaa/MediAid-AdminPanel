@@ -23,3 +23,11 @@ export function UserCard({ title, name }) {
     </div>
   );
 }
+export function InfoCard({ title, value }) {
+  return (
+    <div className="bg-gray-50 rounded-xl p-4 ">
+      <p className="text-sm text-gray-500">{title}</p>
+      <p className="text-lg font-semibold text-gray-800 mt-1">{value}</p>
+    </div>
+  );
+}

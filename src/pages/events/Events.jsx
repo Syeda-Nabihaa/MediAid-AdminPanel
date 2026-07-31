@@ -125,14 +125,14 @@ export default function Events() {
         renderActions={(row) => (
           <>
             <button
-              onClick={() => navigate(`/events/${row.id}`)}
+              onClick={() => navigate(`/event/${row.id}`)}
               className="p-2 bg-primary rounded text-white hover:bg-primary-light"
             >
               <FiEye />
             </button>
             <button
               onClick={() =>
-                navigate(`/editproduct/${row.id}`, { state: { product: row } })
+                navigate(`/editevent/${row.id}`, { state: { events: row } })
               }
               className="p-2 bg-blue-100 rounded text-blue-600 hover:bg-blue-200"
             >

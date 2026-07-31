@@ -1,75 +1,144 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { addDoc, collection, Timestamp } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  Timestamp,
+  updateDoc,
+} from "firebase/firestore";
 import { db } from "../../firebase/firebase";
 import { Heading2 } from "../../components/Typography";
-import { FileInput, Input, Select, TextArea } from "../../components/InputFields";
+import {
+  FileInput,
+  Input,
+  Select,
+  TextArea,
+} from "../../components/InputFields";
 import { Button } from "../../components/Button";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { uploadImage } from "../../service/cloudinaryService";
-
 
 export default function AddEvents() {
   const navigate = useNavigate();
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-  } = useForm();
-
+  const { state } = useLocation();
+  console.log(state);
+  const { id } = useParams();
+  const { register, handleSubmit, reset, setValue, watch } = useForm();
   const [loading, setLoading] = useState(false);
+const [imagePreview, setImagePreview] = useState("");
 
-const onSubmit = async (data) => {
-  try {
-    setLoading(true);
+const selectedImage = watch("image");
+  const onSubmit = async (data) => {
+    try {
+      setLoading(true);
 
-    let imageUrl = "";
+      let imageUrl = "";
 
-    // Upload image if selected
-    if (data.image && data.image.length > 0) {
-      imageUrl = await uploadImage(data.image[0]);
+      // Editing
+      if (id) {
+        const oldDoc = await getDoc(doc(db, "events", id));
+
+        imageUrl = oldDoc.data().image;
+
+        // Upload new image only if selected
+        if (data.image && data.image.length > 0) {
+          imageUrl = await uploadImage(data.image[0]);
+        }
+
+        await updateDoc(doc(db, "events", id), {
+          title: data.title,
+          description: data.description,
+          date: data.date,
+          time: data.time,
+          location: data.location,
+          country: data.country,
+          link: data.link,
+          status: data.status,
+          image: imageUrl,
+          updatedAt: Timestamp.now(),
+        });
+
+        alert("Event Updated Successfully!");
+      }
+
+      // Adding
+      else {
+        if (data.image && data.image.length > 0) {
+          imageUrl = await uploadImage(data.image[0]);
+        }
+
+        await addDoc(collection(db, "events"), {
+          title: data.title,
+          description: data.description,
+          date: data.date,
+          time: data.time,
+          location: data.location,
+          country: data.country,
+          link: data.link,
+          status: data.status,
+          image: imageUrl,
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        });
+
+        alert("Event Added Successfully!");
+      }
+
+      reset();
+      navigate("/events");
+    } catch (err) {
+      console.log(err);
+      alert("Something went wrong.");
+    } finally {
+      setLoading(false);
     }
+  };
+  useEffect(() => {
+    if (id) {
+      fetchEvent();
+    }
+  }, [id]);
+  useEffect(() => {
+  if (selectedImage && selectedImage.length > 0) {
+    const objectUrl = URL.createObjectURL(selectedImage[0]);
 
-    await addDoc(collection(db, "events"), {
-      title: data.title,
-      description: data.description,
-      date: data.date,
-      time: data.time,
-      location: data.location,
-      country: data.country,
-      image: imageUrl,
-      status: data.status,
+    setImagePreview(objectUrl);
 
-      createdAt: Timestamp.now(),
-      updatedAt: Timestamp.now(),
-    });
-
-    alert("Event Added Successfully!");
-
-    reset();
-
-    navigate("/events");
-  } catch (err) {
-    console.error(err);
-    alert("Something went wrong.");
-  } finally {
-    setLoading(false);
+    return () => URL.revokeObjectURL(objectUrl);
   }
-};
+}, [selectedImage]);
+
+  const fetchEvent = async () => {
+    try {
+      const docRef = doc(db, "events", id);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const event = docSnap.data();
+
+        setValue("title", event.title);
+        setValue("description", event.description);
+        setValue("date", event.date);
+        setValue("time", event.time);
+        setValue("location", event.location);
+        setValue("country", event.country);
+        setValue("link", event.link);
+        setValue("status", event.status);
+          setImagePreview(event.image);
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   return (
     <div className="p-8">
-
       <div className="bg-white rounded-xl shadow-lg p-8">
+        <Heading2 text={id ? "Edit Event" : "Add New Event"} />
 
-        <Heading2 text="Add New Event" />
-
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6 mt-8"
-        >
-
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-8">
           <Input
             placeholder="Event Title"
             name="title"
@@ -85,7 +154,6 @@ const onSubmit = async (data) => {
           />
 
           <div className="grid grid-cols-2 gap-5">
-
             <Input
               type="date"
               name="date"
@@ -99,11 +167,9 @@ const onSubmit = async (data) => {
               register={register}
               options={{ required: true }}
             />
-
           </div>
 
           <div className="grid grid-cols-2 gap-5">
-
             <Input
               placeholder="Location"
               name="location"
@@ -117,28 +183,53 @@ const onSubmit = async (data) => {
               register={register}
               options={{ required: true }}
             />
-
           </div>
 
-          <FileInput register={register} name="image" />
-         
+      <div className="space-y-4">
 
-          <Select
-            name="status"
-            register={register}
-          >
-            <option value="Upcoming">Upcoming</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-          </Select>
+  {imagePreview && (
+    <div className="flex justify-center">
+      <img
+        src={imagePreview}
+        alt="Preview"
+        className="w-full max-w-md h-60 object-cover rounded-xl border shadow"
+      />
+    </div>
+  )}
 
+  <FileInput
+    register={register}
+    name="image"
+    options={!id ? { required: true } : {}}
+  />
+
+</div>
+          <div className="grid grid-cols-2 gap-5">
+            <Input
+              placeholder="Event Link"
+              name="link"
+              register={register}
+              options={{ required: true }}
+            />
+            <Select name="status" register={register}>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </Select>
+          </div>
           <Button
-            title={loading ? "Adding..." : "Add Event"}
             color="primary"
+            title={
+              loading
+                ? id
+                  ? "Updating..."
+                  : "Adding..."
+                : id
+                  ? "Update Event"
+                  : "Add Event"
+            }
           />
-
         </form>
-
       </div>
     </div>
   );
